@@ -4,6 +4,7 @@ import ratelimiter from "./middleware/rateLimiter.js";
 import transactionRouter from "./routes/transactionRoutes.js"
 import { initDB } from "./config/db.js";
 import cors from "cors"
+import job from "./config/cron.js";
 
 dotenv.config();
 
@@ -18,11 +19,15 @@ app.use(
   })
 );
 
+if(process.env.NODE_ENV === "production") job.start()
+
 app.use(ratelimiter)
 app.use(express.json());
 const PORT = process.env.PORT;
 
-
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+})
 app.use("/api/transactions", transactionRouter)
 
 
